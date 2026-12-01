@@ -1,0 +1,36 @@
+radicado,fecha,solicitante,area,descripcion,categoria,prioridad,estado
+TI-0001,2026-11-03 08:15,Laura Gómez,Contabilidad,No abre el programa contable,software,alta,cerrado
+TI-0002,2026-11-03 09:40,Pedro Ruiz,Bodega,La impresora de etiquetas no imprime,hardware,media,cerrado
+TI-0003,2026-11-04 10:05,Ana Torres,Ventas,Olvidé mi contraseña del correo,accesos,media,en_curso
+TI-0004,2026-11-04 14:30,Jorge Mejía,Gerencia,No hay internet en la sala de juntas,red,alta,abierto
+TI-0005,2026-11-05 07:55,Diana Rojas,Talento humano,Necesito instalar Zoom,software,baja,abierto
+TI-0006,2026-11-05 11:20,Camilo Vargas,Despachos,"El mouse no responde, ya cambié de puerto y nada",hardware,baja,resuelto
+TI-0007,2026-11-06 08:05,Sofía Herrera,Facturación,"No puedo facturar, el sistema de facturación se cierra solo y hay camiones esperando",software,alta,cerrado
+TI-0008,2026-11-06 15:45,Mauricio Peña,Bodega,El lector de código de barras no lee las etiquetas,hardware,media,cerrado
+TI-0009,2026-11-09 07:30,Ana Torres,Ventas,Me bloquearon el usuario del CRM por intentos fallidos de clave,accesos,alta,cerrado
+TI-0010,2026-11-09 09:10,Ricardo León,Compras,"Outlook no sincroniza, no me llegan los correos desde ayer",software,media,resuelto
+TI-0011,2026-11-09 13:00,Paola Quintero,Contabilidad,Necesito acceso a la carpeta compartida de cierres contables,accesos,baja,cerrado
+TI-0012,2026-11-10 08:20,Jorge Mejía,Gerencia,La VPN no conecta desde la casa y tengo junta con un cliente,red,alta,cerrado
+TI-0013,2026-11-10 10:35,Luisa Cifuentes,Talento humano,La segunda pantalla del monitor no da imagen,hardware,baja,resuelto
+TI-0014,2026-11-11 09:00,Hernán Salcedo,Despachos,La impresora del muelle 2 no imprime las guías,hardware,media,cerrado
+TI-0015,2026-11-11 16:10,Valeria Muñoz,Ventas,"Se me borró un archivo de Excel con la proyección de ventas, no guardé",software,media,resuelto
+TI-0016,2026-11-12 07:45,Óscar Bedoya,Bodega,"No hay internet en toda la bodega, no podemos registrar despachos",red,alta,cerrado
+TI-0017,2026-11-12 11:30,Carolina Patiño,Mercadeo,Necesito instalar Canva en mi portátil,software,baja,cerrado
+TI-0018,2026-11-13 08:50,Laura Gómez,Contabilidad,"Cambio de contraseña del sistema contable, me pide actualizarla",accesos,media,cerrado
+TI-0019,2026-11-13 14:15,Andrea Ocampo,Servicio al cliente,La diadema no se escucha en las llamadas,hardware,media,cerrado
+TI-0020,2026-11-16 08:05,Ricardo León,Compras,Solicito un computador nuevo para el practicante que llega el lunes,otro,baja,cerrado
+TI-0021,2026-11-16 10:40,Natalia Gil,Facturación,El Wi-Fi de invitados no deja conectar al auditor externo,red,media,resuelto
+TI-0022,2026-11-17 07:20,Sofía Herrera,Facturación,El computador no prende y tengo que cerrar la facturación del día,hardware,alta,cerrado
+TI-0023,2026-11-17 13:30,Felipe Ortiz,Despachos,El programa de rutas se congela al exportar,software,media,cerrado
+TI-0024,2026-11-18 09:25,Mónica Zuluaga,Gerencia,Quiero saber si me pueden prestar un video beam para el viernes,otro,baja,cerrado
+TI-0025,2026-11-19 08:00,Camilo Vargas,Despachos,"La impresora no imprime, sale la hoja en blanco",hardware,media,resuelto
+TI-0026,2026-11-19 15:50,Paola Quintero,Contabilidad,Necesito permiso para entrar a la unidad de red de tesorería,accesos,media,cerrado
+TI-0027,2026-11-20 10:10,Hernán Salcedo,Despachos,"No tengo internet en el puesto, el cable de red parece suelto",red,media,resuelto
+TI-0028,2026-11-23 08:35,Valeria Muñoz,Ventas,El CRM está muy lento y no carga los clientes,software,media,cerrado
+TI-0029,2026-11-23 11:00,Óscar Bedoya,Bodega,Olvidé la clave del computador de la bodega,accesos,alta,cerrado
+TI-0030,2026-11-24 09:15,Andrea Ocampo,Servicio al cliente,Necesito instalar Teams para las reuniones,software,baja,resuelto
+TI-0031,2026-11-24 14:40,Mauricio Peña,Bodega,El teclado de la estación de despachos tiene teclas que no funcionan,hardware,baja,en_espera
+TI-0032,2026-11-25 08:10,Luisa Cifuentes,Talento humano,El portal de nómina muestra error al generar los desprendibles,software,alta,cerrado
+TI-0033,2026-11-26 10:00,Mónica Zuluaga,Gerencia,La señal del Wi-Fi en la oficina de gerencia es muy débil,red,media,en_curso
+TI-0034,2026-11-27 13:20,Felipe Ortiz,Despachos,"Solicito una diadema nueva, la actual tiene el cable roto",otro,baja,abierto
+TI-0035,2026-11-28 09:05,Natalia Gil,Facturación,Me sale un error de certificado al entrar al portal de la DIAN,software,media,en_curso

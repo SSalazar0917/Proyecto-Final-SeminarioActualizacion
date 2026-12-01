@@ -1,0 +1,483 @@
+{
+  "name": "Mesa TI · 01 Recepción de solicitudes por correo",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "includeSpamTrash": false,
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "1d1d5333-2d2c-4315-a404-8ec078acfcf0",
+      "name": "Correo entrante",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nodo \"Preparar y validar datos\" (modo: Run Once for Each Item)\n// Convierte el correo recibido en los datos del ticket y valida lo obligatorio.\n\nconst CORREO_MESA = 'proyectofinalsda@gmail.com'; // ← el correo de la mesa de ayuda\n\nconst e = $json;\nconst errores = [];\n\n// 1. Remitente (funciona con los formatos \"simple\" y \"resolved\" del Email Trigger)\nlet correo = '';\nlet nombre = '';\nif (typeof e.from === 'string') {\n  const m = e.from.match(/^\\s*\"?([^\"<]*?)\"?\\s*<([^>]+)>\\s*$/);\n  if (m) { nombre = m[1].trim(); correo = m[2].trim(); } else { correo = e.from.trim(); }\n} else if (e.from && Array.isArray(e.from.value) && e.from.value[0]) {\n  correo = e.from.value[0].address || '';\n  nombre = e.from.value[0].name || '';\n}\ncorreo = correo.toLowerCase();\nif (!nombre) nombre = correo.split('@')[0].replace(/[._-]+/g, ' ').trim();\n\n// 2. Correos que se ignoran (no son solicitudes): los de la propia mesa y las respuestas automáticas\nconst asunto = String(e.subject || '').trim();\nconst ignorar =\n  correo === CORREO_MESA.toLowerCase() ||\n  /mailer-daemon|postmaster|no-?reply/i.test(correo) ||\n  /^(respuesta autom[aá]tica|automatic reply|auto(matic)?[- ]?reply|out of office|fuera de la oficina|undeliverable|delivery status)/i.test(asunto);\n\n// 3. Cuerpo del mensaje, sin citas de respuestas anteriores ni firmas\nlet cuerpo = String(e.textPlain ?? e.text ?? '');\nif (!cuerpo.trim() && (e.textHtml || e.html)) {\n  cuerpo = String(e.textHtml || e.html).replace(/<br\\s*\\/?>/gi, '\\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');\n}\ncuerpo = cuerpo\n  .split(/\\r?\\n/)\n  .filter((l) => !l.trim().startsWith('>'))\n  .join('\\n')\n  .split(/\\n--\\s*\\n|\\nEl .{5,120} escribió:|\\nOn .{5,120} wrote:|\\nEnviado desde mi /)[0];\n\n// 4. Área (opcional): una línea \"Área: Contabilidad\" dentro del correo\nlet area = 'No indicada';\nconst mArea = cuerpo.match(/^\\s*[ÁáAa]rea\\s*:\\s*(.+)$/m);\nif (mArea) {\n  area = mArea[1].trim().slice(0, 60);\n  cuerpo = cuerpo.replace(mArea[0], '');\n}\ncuerpo = cuerpo.replace(/[ \\t]+/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim();\n\n// 5. Descripción: el cuerpo; si viene vacío o muy corto, se usa también el asunto\nlet descripcion = cuerpo.length >= 10 ? cuerpo : [asunto, cuerpo].filter(Boolean).join('. ').trim();\nif (descripcion.length > 4000) descripcion = descripcion.slice(0, 4000);\n\n// 6. Validaciones\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(correo)) {\n  errores.push('No pudimos identificar tu dirección de correo.');\n}\nif (descripcion.length < 10) {\n  errores.push('Cuéntanos qué está pasando con al menos una frase (por ejemplo: «La impresora del segundo piso no imprime»).');\n}\nif (nombre.length < 2) nombre = 'Usuario';\n\nreturn {\n  json: {\n    ignorar,\n    valido: errores.length === 0,\n    errores,\n    mensaje_error: errores.map((x) => '• ' + x).join('\\n'),\n    solicitante: nombre.slice(0, 120),\n    correo,\n    area,\n    asunto: asunto.slice(0, 200),\n    descripcion,\n  },\n};\n"
+      },
+      "id": "7c1adc58-d984-4edc-a215-659a0f2fe133",
+      "name": "Preparar y validar datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "9a950b44-50fc-4b00-a2f7-09998576f91d",
+              "leftValue": "={{ $json.ignorar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fdc11813-b082-4abd-8405-187ee7a0db13",
+      "name": "¿Es una solicitud?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "34a0b34a-bf6e-453c-8a54-bf199bd6ee70",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4a550456-fe4a-4671-b97c-ca41b54373d1",
+      "name": "¿Datos válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo }}",
+        "subject": "=No pudimos registrar tu solicitud: {{ $json.asunto || 'sin asunto' }}",
+        "emailType": "text",
+        "message": "=Hola {{ $json.solicitante }},\n\nRecibimos tu correo, pero no pudimos crear el ticket por lo siguiente:\n\n{{ $json.mensaje_error }}\n\nPor favor escríbenos de nuevo contando qué pasa. Si quieres, agrega una línea con tu área, por ejemplo:\n  Área: Contabilidad\n\nMesa de ayuda de TI · Logística Pacífico",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "02a8f3b9-088e-4812-a6a9-13913686e379",
+      "name": "Responder: dato inválido",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        520
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "90e75cc6-c562-4c2d-891a-9ad49c12c800"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select * from crear_ticket($1, $2, $3, $4, $5, 'correo');",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $json.solicitante, $json.correo, $json.area, $json.asunto, $json.descripcion ] }}"
+        }
+      },
+      "id": "bc082ecc-b0e3-46f0-8a0f-da54bbfc7d00",
+      "name": "Crear ticket",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        880,
+        200
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Preparar y validar datos').item.json.correo }}",
+        "subject": "No pudimos registrar tu solicitud en este momento",
+        "emailType": "text",
+        "message": "=Hola {{ $('Preparar y validar datos').item.json.solicitante }},\n\nTuvimos un problema técnico al registrar tu solicitud y no se creó el ticket. Por favor vuelve a enviarla en unos minutos.\n\nSi es urgente, llama a la extensión de TI.\n\nMesa de ayuda de TI · Logística Pacífico",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "bf9ef4d7-e44a-4585-933d-0e333c9fe2f4",
+      "name": "Responder: error al registrar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        400
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "895e5007-f9bb-45f2-9063-738a5a0229ae"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ──────────────────────────────────────────────────────────────────────\n//  STUB TEMPORAL DEL AGENTE — lo reemplaza el responsable del agente.\n//  Sirve para probar el flujo completo mientras el agente real no está.\n//\n//  CONTRATO: el nodo que quede en este lugar debe entregar, por cada\n//  ticket, un JSON con exactamente estos campos:\n//    id_ticket    número   el id que devolvió \"Crear ticket\"\n//    categoria    texto    hardware | software | red | accesos | otro\n//    prioridad    texto    alta | media | baja\n//    escalar      sí/no    true si debe atenderlo una persona\n//    motivo       texto    por qué se clasificó/escaló así (va a la bitácora)\n//    id_solucion  número   id de base_conocimiento si encontró solución; 0 si no\n// ──────────────────────────────────────────────────────────────────────\n\nconst d = String($json.descripcion || '').toLowerCase();\n\nconst reglas = [\n  ['accesos', /(contrase|clave|password|usuario|bloque|permiso|carpeta)/],\n  ['red', /(internet|wi-?fi|vpn|conexi|\\bred\\b)/],\n  ['hardware', /(computador|port[aá]til|impresora|monitor|pantalla|teclado|mouse|diadema|prende|enciende)/],\n  ['software', /(programa|instalar|excel|word|outlook|zoom|teams|sistema|aplicaci|crm|error)/],\n];\nlet categoria = 'otro';\nfor (const [c, r] of reglas) {\n  if (r.test(d)) { categoria = c; break; }\n}\n\nlet prioridad = 'baja';\nif (/(urgente|cliente|reuni[oó]n|no puedo trabajar|todos|toda la|gerencia|ca[ií]d[oa]|ya mismo)/.test(d)) prioridad = 'alta';\nelse if (/(no funciona|no abre|no imprime|no prende|no enciende|error|no puedo|no carga)/.test(d)) prioridad = 'media';\n\nconst escalar = /(contrase|password|clave)/.test(d);\n\nreturn {\n  json: {\n    id_ticket: $json.id,\n    categoria,\n    prioridad,\n    escalar,\n    motivo: escalar\n      ? 'Solicitud de contraseña: siempre la atiende un técnico'\n      : 'Clasificación por palabras clave (stub temporal del agente)',\n    id_solucion: 0,\n  },\n};\n"
+      },
+      "id": "0abea230-5be4-480e-9c4c-27859572c546",
+      "name": "Agente IA (stub · reemplazar)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ],
+      "notes": "Reemplazar por el AI Agent. Debe entregar: id_ticket, categoria, prioridad, escalar, motivo, id_solucion (0 si no hay)."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select * from clasificar_ticket($1::int, $2::text, $3::text, $4::boolean, $5::text, nullif($6::int, 0)::smallint);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $json.id_ticket, $json.categoria, $json.prioridad, String($json.escalar === true || $json.escalar === 'true'), $json.motivo || '', Number($json.id_solucion) || 0 ] }}"
+        }
+      },
+      "id": "8779393c-16d9-43ee-93a9-7772dd99896c",
+      "name": "Clasificar y asignar técnico",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        200
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "proyectofinalsda@gmail.com",
+        "subject": "=[{{ $('Crear ticket').item.json.radicado }}] No se pudo clasificar: revisar a mano",
+        "emailType": "text",
+        "message": "=El ticket {{ $('Crear ticket').item.json.radicado }} se creó, pero falló la clasificación o la asignación.\n\nSolicitante: {{ $('Crear ticket').item.json.solicitante }} <{{ $('Crear ticket').item.json.correo_solicitante }}>\nDescripción: {{ $('Crear ticket').item.json.descripcion }}\n\nError: {{ $json.error || JSON.stringify($json) }}\n\nClasifíquenlo y asígnenlo manualmente (o desde Claude Desktop).",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "c24c5218-a319-4cb3-b797-cbac8d6976c1",
+      "name": "Avisar a la mesa: sin clasificar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        420
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "cbd4c9fe-5363-4f92-8fa1-798fde99e2f3"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Crear ticket').item.json.correo_solicitante }}",
+        "subject": "=[{{ $('Crear ticket').item.json.radicado }}] Recibimos tu solicitud",
+        "emailType": "text",
+        "message": "=Hola {{ $('Crear ticket').item.json.solicitante }},\n\nRegistramos tu solicitud con el radicado {{ $('Crear ticket').item.json.radicado }}. Un técnico la revisará y te contactará.\n\nMesa de ayuda de TI · Logística Pacífico",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "1f576fd2-bb85-4edc-89f5-646448ea656d",
+      "name": "Confirmar al usuario (sin clasificar)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        580
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "6fde929d-b327-455a-beaf-b3e0361b399d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "1a712e98-fdd8-4273-9c74-12a5aa36d34b",
+              "leftValue": "={{ $json.resuelto_con_kb }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "63f48cce-89c4-4eb2-b007-e0935b7770d3",
+      "name": "¿Resuelto con la base de conocimiento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo_solicitante }}",
+        "subject": "=[{{ $json.radicado }}] Solución: {{ $json.solucion_titulo }}",
+        "emailType": "text",
+        "message": "=Hola {{ $json.solicitante }},\n\nRegistramos tu solicitud con el radicado {{ $json.radicado }} y encontramos una solución para este caso:\n\n{{ $json.solucion_titulo }}\n{{ $json.solucion_pasos }}\n\nSi con estos pasos no se soluciona, responde este correo contándonos qué pasó y lo revisará un técnico.\n\nMesa de ayuda de TI · Logística Pacífico",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "03175e0c-9841-4cba-a475-9dc886e3b773",
+      "name": "Responder con la solución",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1780,
+        60
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "dd10aa19-592f-4f5f-ba83-6f4f8e2455a8"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo_solicitante }}",
+        "subject": "=[{{ $json.radicado }}] Recibimos tu solicitud",
+        "emailType": "text",
+        "message": "=Hola {{ $json.solicitante }},\n\nRegistramos tu solicitud con el radicado {{ $json.radicado }}.\n\n• Categoría: {{ $json.categoria }}\n• Prioridad: {{ $json.prioridad }}\n• Técnico asignado: {{ $json.tecnico_nombre }}\n• Te atenderemos a más tardar: {{ $json.fecha_limite_texto }} ({{ $json.horas_atencion }} horas)\n{{ $json.escalado ? '\\nPor seguridad, un técnico te contactará directamente. Nunca te pediremos ni te enviaremos contraseñas por correo.\\n' : '' }}\nPara cualquier novedad, responde este correo indicando el radicado.\n\nMesa de ayuda de TI · Logística Pacífico",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "36615d58-0ecf-4a86-9fcc-8ce8a9fc075c",
+      "name": "Confirmar al usuario",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1780,
+        260
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "83b6d3f0-d4a5-4f7a-b800-82e240bb67a7"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.tecnico_correo || 'proyectofinalsda@gmail.com' }}",
+        "subject": "={{ $json.escalado ? '[ESCALADO] ' : '' }}[{{ $json.radicado }}] Nuevo ticket · prioridad {{ $json.prioridad }}",
+        "emailType": "text",
+        "message": "=Hola {{ $json.tecnico_nombre }},\n\nSe te asignó el ticket {{ $json.radicado }}.\n\n• Solicitante: {{ $json.solicitante }} <{{ $json.correo_solicitante }}>\n• Categoría: {{ $json.categoria }} · Prioridad: {{ $json.prioridad }}\n• Fecha límite: {{ $json.fecha_limite_texto }}\n{{ $json.escalado ? '• ESCALADO: ' + $json.motivo_escalamiento + '\\n' : '' }}\nDescripción:\n{{ $json.descripcion }}\n\nPuedes gestionarlo desde Claude Desktop (servidor MCP de la mesa de ayuda).",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "e565a20f-a52d-4902-8e3f-bc72dc7abdfb",
+      "name": "Notificar al técnico",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1780,
+        440
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "ffe4e391-49a5-4553-bbbe-a7c8f14033fd"
+    }
+  ],
+  "connections": {
+    "Correo entrante": {
+      "main": [
+        [
+          {
+            "node": "Preparar y validar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar y validar datos": {
+      "main": [
+        [
+          {
+            "node": "¿Es una solicitud?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es una solicitud?": {
+      "main": [
+        [
+          {
+            "node": "¿Datos válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Datos válidos?": {
+      "main": [
+        [
+          {
+            "node": "Crear ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder: dato inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear ticket": {
+      "main": [
+        [
+          {
+            "node": "Agente IA (stub · reemplazar)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder: error al registrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA (stub · reemplazar)": {
+      "main": [
+        [
+          {
+            "node": "Clasificar y asignar técnico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar y asignar técnico": {
+      "main": [
+        [
+          {
+            "node": "¿Resuelto con la base de conocimiento?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar a la mesa: sin clasificar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Confirmar al usuario (sin clasificar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Resuelto con la base de conocimiento?": {
+      "main": [
+        [
+          {
+            "node": "Responder con la solución",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirmar al usuario",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notificar al técnico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "pinData": {}
+}

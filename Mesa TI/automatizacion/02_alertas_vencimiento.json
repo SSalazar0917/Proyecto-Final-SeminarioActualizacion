@@ -1,0 +1,137 @@
+{
+  "name": "Mesa TI · 02 Alertas de tickets por vencer",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "55a897b8-3ae4-4e8a-b90e-6e54feb397f7",
+      "name": "Cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Marca los tickets por vencer que aún no tienen alerta y los devuelve (una sola alerta por ticket)\nupdate tickets t\n   set alerta_enviada_en = now()\n  from v_tickets_por_vencer v\n where v.id = t.id and t.alerta_enviada_en is null\nreturning v.*;",
+        "options": {
+          "queryBatching": "independently"
+        }
+      },
+      "id": "b230700f-e892-497d-b2d8-7f8f001a1b46",
+      "name": "Traer tickets por vencer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "99891d79-151b-4882-8a89-660714da7175",
+              "leftValue": "={{ $json.radicado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4c0151c1-11c0-41ac-b026-fe2ef4656c06",
+      "name": "¿Hay tickets?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.tecnico_correo || 'proyectofinalsda@gmail.com' }}",
+        "subject": "={{ $json.vencido ? '⛔ VENCIDO' : '⚠️ Por vencer' }} · [{{ $json.radicado }}] prioridad {{ $json.prioridad }}",
+        "emailType": "text",
+        "message": "=Hola {{ $json.tecnico_nombre }},\n\n{{ $json.vencido ? 'El ticket ' + $json.radicado + ' YA SUPERÓ su tiempo de atención.' : 'Al ticket ' + $json.radicado + ' le quedan ' + $json.minutos_restantes + ' minutos para vencer.' }}\n\n• Solicitante: {{ $json.solicitante }}\n• Categoría: {{ $json.categoria }} · Prioridad: {{ $json.prioridad }} · Estado: {{ $json.estado }}\n• Fecha límite: {{ $json.fecha_limite_texto }}\n\nDescripción:\n{{ $json.descripcion }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Mesa de ayuda TI · Logística Pacífico"
+        }
+      },
+      "id": "7688f029-b5a2-4884-a89e-8b0e9af2754f",
+      "name": "Alertar al técnico",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "b13da10c-f08e-49c3-b67a-442f8eff1b1c"
+    }
+  ],
+  "connections": {
+    "Cada 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Traer tickets por vencer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer tickets por vencer": {
+      "main": [
+        [
+          {
+            "node": "¿Hay tickets?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay tickets?": {
+      "main": [
+        [
+          {
+            "node": "Alertar al técnico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,7 @@
+Direccion: proyectofinalsda@gmail.com
+
+Pass: victorcarepopop
+
+
+
+Pass de Supabase (Donde se tiene que hacer la base de datos): Victorcarepopop*1

@@ -13,7 +13,33 @@ Marca cada casilla (`[ ]` → `[x]`) a medida que avances y haz **commits con tu
 - [ ] **Git** y una cuenta de GitHub con acceso al repositorio (pedirle a Sebastián que te invite como colaborador).
 - [ ] **Node.js 20.12 o superior** (`node --version`). Descarga: <https://nodejs.org> (versión LTS).
 - [ ] **Claude Desktop** instalado e iniciada la sesión: <https://claude.ai/download>.
-- [ ] Contraseña **nueva** de la base de Supabase. Te la pasa Sebastián **por privado**. Lo ideal es que te invite al proyecto de Supabase desde *Organization settings* → *Team* → *Invite*.
+- [ ] Acceso al proyecto de Supabase: Sebastián te invita como **Owner** o **Administrator** desde *Organization settings* → *Team* → *Invite*. Lo necesitas para el paso 0.5.
+
+## 0.5 Cambiar las contraseñas filtradas (lo primero)
+
+`Mesa TI/Gmail pal proyectico.txt` tiene la contraseña del correo de la mesa y la de la base de Supabase, y el repositorio es **público**. Hay que cambiarlas antes de cualquier prueba y antes de la entrega: una clave subida descuenta todo el componente de seguridad.
+
+**Gmail (`proyectofinalsda@gmail.com`)**
+1. [ ] Entrar con la contraseña actual del archivo → <https://myaccount.google.com/security> → *Contraseña* → poner una nueva.
+2. [ ] Pasarle la nueva a Sebastián y a Luis **por privado** (WhatsApp).
+3. [ ] Avisarle a Sebastián: al cambiar la contraseña, Google puede desconectar el inicio de sesión de n8n. En su n8n en la nube debe abrir la credencial **Gmail OAuth2** y volver a darle *Sign in with Google*.
+
+**Supabase (contraseña de la base)**
+1. [ ] Sebastián te invita al proyecto como **Owner** o **Administrator** (*Organization settings* → *Team* → *Invite*). Sin ese rol no aparece la opción de cambiarla.
+2. [ ] Supabase → proyecto `rttufxoxagaccllhrimb` → *Project Settings* → *Database* → **Reset database password** → *Generate a password* → copiarla.
+3. [ ] Pasarla a Sebastián y a Luis **por privado**.
+4. [ ] Avisarle a Sebastián que actualice la credencial **Postgres** (`Supabase Mesa TI`) en su n8n en la nube. Si no, sus flujos dejan de funcionar.
+
+**Sacar el archivo del repositorio**
+1. [ ] Ya con las contraseñas cambiadas, borrar el archivo y subir el cambio:
+   ```bash
+   git rm "Mesa TI/Gmail pal proyectico.txt"
+   git commit -m "Quita archivo con contraseñas (ya fueron cambiadas)"
+   git push
+   ```
+2. [ ] Comprobar que el login de Gmail y la conexión a Supabase funcionan con las contraseñas nuevas.
+
+> Las contraseñas viejas siguen en el historial de Git, pero ya no sirven. Si el equipo quiere borrarlas también del historial (`git filter-repo`), hay que coordinarlo entre los tres: requiere `git push --force` y que cada uno vuelva a clonar el repositorio.
 
 ## 1. Clonar el repositorio con tu identidad
 
@@ -56,7 +82,7 @@ Abre <http://localhost:5678> y crea tu usuario local.
 - [ ] Crear la credencial, nombrarla `Gemini Mesa TI` y comprobar que sale *Connection tested successfully*.
 
 **Postgres** (nombre `Supabase Mesa TI`)
-- [ ] Host `aws-0-us-west-2.pooler.supabase.com` · Database `postgres` · User `postgres.rttufxoxagaccllhrimb` · Password: la nueva · Port `5432` · SSL `Require`.
+- [ ] Host `aws-0-us-west-2.pooler.supabase.com` · Database `postgres` · User `postgres.rttufxoxagaccllhrimb` · Password: la que generaste en el paso 0.5 · Port `5432` · SSL `Require`.
 
 **Gmail OAuth2** (en n8n local hay que crear un cliente propio de Google, unos 15 minutos)
 1. [ ] <https://console.cloud.google.com> → crear un proyecto `mesa-ti`.
@@ -103,7 +129,7 @@ npm install
 npm test
 ```
 - [ ] `npm test` termina con «Todas las pruebas pasaron.»
-- [ ] Copiar `.env.example` como `.env` y poner la contraseña nueva en `DATABASE_URL`. **El `.env` no se sube**: ya está en `.gitignore`.
+- [ ] Copiar `.env.example` como `.env` y poner la contraseña del paso 0.5 en `DATABASE_URL`. **El `.env` no se sube**: ya está en `.gitignore`.
 
 ### 6.1 MCP Inspector
 ```bash

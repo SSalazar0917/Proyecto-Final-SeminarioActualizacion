@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mesa-ti": {
+      "command": "node",
+      "args": [
+        "C:\\RUTA\\ABSOLUTA\\AL\\Proyecto-Final-SeminarioActualizacion\\Mesa TI\\mcp\\index.js"
+      ]
+    }
+  }
+}

@@ -31,7 +31,7 @@ Lean primero `datos/README.md` y `automatizacion/README.md`: ahí está el model
 
 ---
 
-## 1.1 Avance del paquete A (Luis) · 3 de diciembre de 2026
+## 1.1 Avance de los paquetes A y B (Luis) · 3 de diciembre de 2026
 
 | Pieza | Dónde | Estado |
 |---|---|---|
@@ -40,11 +40,13 @@ Lean primero `datos/README.md` y `automatizacion/README.md`: ahí está el model
 | Matriz de exposición | `seguridad/matriz_exposicion.md` | ✅ |
 | Prueba de inyección | `seguridad/prueba_inyeccion.md` | 🟡 Plantilla lista, falta ejecutarla y capturas |
 | `.gitignore` en la raíz | raíz | ✅ (no existía) |
+| Servidor MCP: 6 herramientas (4 de consulta, 2 que modifican), zod, errores controlados | `mcp/` | ✅ Pasa 25 pruebas automáticas y el MCP Inspector (modo CLI) con base local |
+| `README.md` de la raíz: caso, roles, arquitectura, instalación, indicadores y bitácora de IA | raíz | ✅ Indicadores calculados con los datos de prueba; falta la captura de Supabase |
 
 ### Lo que falta de todo el proyecto
 - **Urgente (Sebastián):** `Gmail pal proyectico.txt` tiene las contraseñas del correo y de Supabase en un repositorio **público**. Hay que cambiar las dos, borrar el archivo y limpiar el historial de Git. Si no, se pierde todo el componente de seguridad.
-- **Luis (A):** crear la credencial de Postgres en n8n (con la contraseña nueva) y correr el flujo de prueba; configurar Gmail en n8n o pasarle el flujo a Sebastián; pruebas por correo real; llenar `prueba_inyeccion.md` con capturas. Detalle en `agente/README.md`.
-- **Víctor (B):** servidor MCP (`mcp/`), pruebas en Inspector y Claude Desktop, `README.md` de la raíz con la bitácora de uso de IA y la tabla de indicadores.
+- **Luis (A y B):** construir y documentar el agente, la seguridad y el servidor MCP (hecho); acompañar a Víctor en la instalación y corregir lo que falle en su equipo.
+- **Víctor (despliegue e integración):** seguir `GUIA_INSTALACION.md` para dejar todo corriendo en su equipo (n8n + credenciales + Gmail OAuth + MCP + Claude Desktop), hacer las pruebas de punta a punta, guardar las capturas y actualizar los indicadores del README. Lo sube con commits de su cuenta.
 - **Todos:** prueba «Cierra el TI-0004» desde Claude Desktop (A + B), video de 3 minutos y correr `datos/04_datos_demo.sql` antes de la sustentación.
 
 ---
@@ -54,7 +56,7 @@ Lean primero `datos/README.md` y `automatizacion/README.md`: ahí está el model
 > **Luis y Víctor:** escojan cada uno un paquete y escriban su nombre aquí.
 >
 > - Paquete A — Agente de IA + Seguridad: **Luis**
-> - Paquete B — Servidor MCP + Documentación: **______________**
+> - Paquete B — Servidor MCP + Documentación: **Luis**
 
 Los dos pesan parecido: **A** vale 15 (agente) + 10 (seguridad) = 25 puntos; **B** vale 20 (MCP) + 5 (documentación y video) = 25 puntos.
 Recuerden que cada uno debe tener **commits propios** en su carpeta y poder explicar **cualquier línea** de su parte en la sustentación.

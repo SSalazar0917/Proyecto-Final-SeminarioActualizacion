@@ -23,8 +23,10 @@ Reemplaza el nodo «Agente IA (stub · reemplazar)» del flujo `01` por un agent
 | Prueba de inyección (`seguridad/prueba_inyeccion.md`) | 🟡 Plantilla con resultados esperados, **falta ejecutarla** |
 
 ### Lo que falta
+Los pasos 1 a 5 los hace Víctor en su equipo, siguiendo [`../GUIA_INSTALACION.md`](../GUIA_INSTALACION.md).
+
 1. **Credencial de Postgres (Supabase) en n8n.** Necesita la contraseña **nueva** de la base, que debe pasar Sebastián por privado. Después hay que asignarla en los 6 nodos de Postgres de cada flujo.
-2. **Correr el flujo de prueba** y confirmar que las consultas SQL de las 3 herramientas funcionan contra Supabase. Todavía no se han probado contra la base real.
+2. **Correr el flujo de prueba** contra Supabase. Las consultas SQL de las 3 herramientas ya pasaron contra PostgreSQL con los mismos scripts (`mcp/pruebas/probar_servidor.js`), pero falta la ejecución real con Gemini en n8n.
 3. **Gmail en n8n local:** crear el Client ID y el Client Secret en Google Cloud Console. La otra opción es importar `flujo_con_agente.json` en el n8n en la nube de Sebastián.
 4. **Pruebas por correo real** de los 3 casos de la demo y de la inyección. Llenar `seguridad/prueba_inyeccion.md` y guardar las capturas en `seguridad/capturas/`.
 5. **Prueba «Cierra el TI-0004» desde Claude Desktop.** Depende del servidor MCP (paquete B).

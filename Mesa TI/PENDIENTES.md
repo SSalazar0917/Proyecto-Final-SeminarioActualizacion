@@ -31,11 +31,29 @@ Lean primero `datos/README.md` y `automatizacion/README.md`: ahí está el model
 
 ---
 
+## 1.1 Avance del paquete A (Luis) · 3 de diciembre de 2026
+
+| Pieza | Dónde | Estado |
+|---|---|---|
+| Agente IA con Gemini, 3 herramientas, JSON fijo, validación en código y bitácora | `agente/flujo_con_agente.json` | ✅ Hecho, falta probarlo contra Supabase |
+| Flujo de prueba sin correo (4 casos de la demo) | `agente/flujo_prueba_agente.json` | ✅ |
+| Matriz de exposición | `seguridad/matriz_exposicion.md` | ✅ |
+| Prueba de inyección | `seguridad/prueba_inyeccion.md` | 🟡 Plantilla lista, falta ejecutarla y capturas |
+| `.gitignore` en la raíz | raíz | ✅ (no existía) |
+
+### Lo que falta de todo el proyecto
+- **Urgente (Sebastián):** `Gmail pal proyectico.txt` tiene las contraseñas del correo y de Supabase en un repositorio **público**. Hay que cambiar las dos, borrar el archivo y limpiar el historial de Git. Si no, se pierde todo el componente de seguridad.
+- **Luis (A):** crear la credencial de Postgres en n8n (con la contraseña nueva) y correr el flujo de prueba; configurar Gmail en n8n o pasarle el flujo a Sebastián; pruebas por correo real; llenar `prueba_inyeccion.md` con capturas. Detalle en `agente/README.md`.
+- **Víctor (B):** servidor MCP (`mcp/`), pruebas en Inspector y Claude Desktop, `README.md` de la raíz con la bitácora de uso de IA y la tabla de indicadores.
+- **Todos:** prueba «Cierra el TI-0004» desde Claude Desktop (A + B), video de 3 minutos y correr `datos/04_datos_demo.sql` antes de la sustentación.
+
+---
+
 ## 2. Lo que falta: dos paquetes, cada uno elige uno
 
 > **Luis y Víctor:** escojan cada uno un paquete y escriban su nombre aquí.
 >
-> - Paquete A — Agente de IA + Seguridad: **______________**
+> - Paquete A — Agente de IA + Seguridad: **Luis**
 > - Paquete B — Servidor MCP + Documentación: **______________**
 
 Los dos pesan parecido: **A** vale 15 (agente) + 10 (seguridad) = 25 puntos; **B** vale 20 (MCP) + 5 (documentación y video) = 25 puntos.

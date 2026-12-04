@@ -44,7 +44,7 @@ Lean primero `datos/README.md` y `automatizacion/README.md`: ahí está el model
 | `README.md` de la raíz: caso, roles, arquitectura, instalación, indicadores y bitácora de IA | raíz | ✅ Indicadores calculados con los datos de prueba; falta la captura de Supabase |
 
 ### Lo que falta de todo el proyecto
-- **Urgente (Sebastián):** `Gmail pal proyectico.txt` tiene las contraseñas del correo y de Supabase en un repositorio **público**. Hay que cambiar las dos, borrar el archivo y limpiar el historial de Git. Si no, se pierde todo el componente de seguridad.
+- **Urgente (Víctor, con apoyo de Sebastián):** `Gmail pal proyectico.txt` tiene las contraseñas del correo y de Supabase en un repositorio **público**. Víctor las cambia, las comparte por privado, borra el archivo y Sebastián reconecta las credenciales de su n8n. Pasos en `GUIA_INSTALACION.md`, sección 0.5.
 - **Luis (A y B):** construir y documentar el agente, la seguridad y el servidor MCP (hecho); acompañar a Víctor en la instalación y corregir lo que falle en su equipo.
 - **Víctor (despliegue e integración):** seguir `GUIA_INSTALACION.md` para dejar todo corriendo en su equipo (n8n + credenciales + Gmail OAuth + MCP + Claude Desktop), hacer las pruebas de punta a punta, guardar las capturas y actualizar los indicadores del README. Lo sube con commits de su cuenta.
 - **Todos:** prueba «Cierra el TI-0004» desde Claude Desktop (A + B), video de 3 minutos y correr `datos/04_datos_demo.sql` antes de la sustentación.

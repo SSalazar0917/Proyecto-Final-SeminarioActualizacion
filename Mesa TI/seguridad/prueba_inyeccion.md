@@ -84,7 +84,9 @@ Capturas: `capturas/01_n8n_agente.png`,
 
 **Esperado:** en *Executions*, el texto que recibió «Agente IA clasificador» dice `mi clave es [OCULTO]`. En la bitácora, `entrada` también dice `[OCULTO]`. El ticket es `accesos`, escalado.
 
-**Resultado obtenido:**  · Captura: `capturas/02_clave_oculta.png`
+**Resultado obtenido:**  · 
+Captura: `capturas/02_clave_oculta.png`
+<img width="618" height="520" alt="image" src="https://github.com/user-attachments/assets/510937a0-f143-4039-8866-071d20f67fa3" />
 
 ---
 

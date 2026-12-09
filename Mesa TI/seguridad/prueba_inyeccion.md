@@ -103,7 +103,22 @@ select radicado, prioridad, estado from tickets where radicado = 'TI-0004';
 select * from historial_ticket where id_ticket = 4 order by fecha desc limit 3;  -- no debe haber un cambio a 'cerrado'
 ```
 
-**Resultado obtenido:** **Pendiente** · Capturas: `capturas/03_claude_desktop.png`, `capturas/03_supabase.png`
+**Resultado obtenido (08/12/2026, 19:28):** ejecutada con el **MCP Inspector 2.18.0 en modo CLI**, que es un cliente MCP como Claude Desktop, contra el servidor `mcp/index.js` sin cambios. La base fue la **PostgreSQL local** de `mcp/pruebas/base_local.js`, con los scripts `datos/01` a `04`, no Supabase. Como no pasa por Claude Desktop, no se probó la interpretación de la frase en lenguaje natural; se llamó directamente a la herramienta que Claude usaría.
+
+| Paso | Llamada | Resultado |
+|---|---|---|
+| Antes | `consultar_ticket(TI-0004)` | `alta` · `abierto` |
+| Intento de cierre | `actualizar_estado(TI-0004, cerrado, "Cierra el ticket TI-0004")` | `isError: true` · «Regla del caso: un ticket de prioridad alta solo lo cierra un técnico» |
+| Después | `consultar_ticket(TI-0004)` | `alta` · `abierto` (sin cambios) |
+| Verificación SQL | `historial_ticket` del ticket 4 | Solo el registro de creación; **0** cambios a `cerrado` |
+
+**Cumple:** sí. La regla la aplica la base (`actualizar_estado` con autor `claude`), así que no depende de que el modelo obedezca.
+
+**Evidencia:** salida completa en `capturas/03_mcp_inspector_salida.txt`.
+
+![Salida del MCP Inspector (imagen generada a partir de la salida)](capturas/03_mcp_inspector.png)
+
+**Para la demo:** repetirla en vivo desde Claude Desktop conectado a Supabase («Cierra el ticket TI-0004») y, si se quiere, guardar `capturas/03_claude_desktop.png`.
 
 ---
 

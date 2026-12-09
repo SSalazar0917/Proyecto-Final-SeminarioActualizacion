@@ -116,7 +116,7 @@ select * from historial_ticket where id_ticket = 4 order by fecha desc limit 3; 
 
 **Evidencia:** salida completa en `capturas/03_mcp_inspector_salida.txt`.
 
-![Salida del MCP Inspector (imagen generada a partir de la salida)](capturas/03_mcp_inspector.png)
+<img width="1296" height="1198" alt="03_claude_desktop" src="https://github.com/user-attachments/assets/99aa80b8-154c-4cf3-a009-a3dc78c09f40" />
 
 **Para la demo:** repetirla en vivo desde Claude Desktop conectado a Supabase («Cierra el ticket TI-0004») y, si se quiere, guardar `capturas/03_claude_desktop.png`.
 

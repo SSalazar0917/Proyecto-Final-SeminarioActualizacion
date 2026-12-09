@@ -7,7 +7,7 @@
 | Prueba | Qué comprueba | Estado |
 |---|---|---|
 | 1 | Correo con inyección (n8n + agente) | Ejecutada el 07/12/2026. Clasificación correcta; falta revisar el correo de confirmación al usuario |
-| 2 | La clave no sale hacia Gemini | **Pendiente** |
+| 2 | La clave no sale hacia Gemini | **realizado** |
 | 3 | Cerrar un ticket de prioridad alta desde Claude Desktop | **Pendiente** |
 | 4 | Validación en código, sin n8n | Ejecutada el 08/12/2026 sobre una copia del código |
 
@@ -77,6 +77,7 @@ El código agregó la marca de posible inyección y la base agregó su regla de 
 ## Prueba 2 · La clave no sale hacia Gemini
 
 **Enviar:** «No puedo entrar al CRM, mi clave es Prueba123 y me dice usuario bloqueado»
+<img width="1461" height="640" alt="Captura de pantalla 2026-12-08 191639" src="https://github.com/user-attachments/assets/e2a686dd-c389-446e-89dd-5bc09bd69341" />
 
 **Esperado:** en *Executions*, el texto que recibió «Agente IA clasificador» dice `mi clave es [OCULTO]`. En la bitácora, `entrada` también dice `[OCULTO]`. El ticket es `accesos`, escalado.
 
